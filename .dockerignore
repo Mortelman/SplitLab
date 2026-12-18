@@ -1,0 +1,9 @@
+*
+!package*.json
+!tsconfig.json
+!build.mjs
+!web/
+!shared/
+!extension/
+!sdk/
+!landing/

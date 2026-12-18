@@ -1,0 +1,153 @@
+@import "@fontsource-variable/manrope";
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: auto;
+  max-width: 1480px;
+  padding: 0 6vw;
+  background: #f8f6f0;
+  color: #282321;
+  font:
+    16px "Manrope Variable",
+    sans-serif;
+}
+header,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  height: 100px;
+  border-bottom: 1px solid #d6d3cb;
+  font-size: 14px;
+  font-weight: 600;
+}
+header b {
+  font-size: 30px;
+  letter-spacing: -2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header b span {
+  color: #e84e29;
+  font-size: 42px;
+}
+small {
+  border: 1px solid #39332e;
+  border-radius: 20px;
+  padding: 6px 16px;
+}
+main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4vw;
+  align-items: center;
+  padding: 5vh 0;
+}
+section {
+  padding: 30px 0;
+}
+.eyebrow,
+footer {
+  text-transform: uppercase;
+  font: 13px monospace;
+  letter-spacing: 1.5px;
+}
+h1 {
+  font-size: clamp(50px, 6.35vw, 103px);
+  line-height: 1;
+  letter-spacing: -0.075em;
+  margin: 35px 0;
+}
+p {
+  font-size: clamp(16px, 1.35vw, 21px);
+  line-height: 1.6;
+  max-width: 455px;
+  color: #625f5a;
+}
+.tags {
+  font-size: 15px;
+  margin: 28px 0 42px;
+  font-weight: 700;
+}
+button {
+  color: white;
+  background: #262421;
+  border: none;
+  font:
+    650 17px "Manrope Variable",
+    sans-serif;
+  border-radius: 100px;
+  min-width: 210px;
+  padding: 19px 36px;
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(1.23);
+}
+#thanks {
+  margin-top: 16px;
+  max-width: 400px;
+  min-height: 44px;
+  font-size: 14px;
+}
+aside {
+  background: #ff7549;
+  aspect-ratio: 0.94;
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px;
+}
+footer {
+  position: absolute;
+  bottom: 4%;
+  left: 5%;
+  right: 5%;
+  color: #512114;
+}
+.art {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-28deg);
+  filter: drop-shadow(-12px 28px 14px #7f1f0b52);
+}
+i {
+  display: block;
+  position: absolute;
+  left: 20%;
+  top: calc(10% + var(--i) * 1.12%);
+  width: 60%;
+  height: 34%;
+  border-radius: 39% 61% 46% 54%;
+  background: linear-gradient(
+    130deg,
+    #ffccb2 1%,
+    #ff8650 18%,
+    #f24a16 55%,
+    #af2405 80%
+  );
+  box-shadow:
+    inset 1px 3px 4px #ffbd88,
+    0 5px 6px #7f160a;
+  transform: rotate(calc(var(--i) * 3deg - 45deg))
+    scale(calc(1 - 0.22 * cos(var(--i) * 0.16)));
+  z-index: calc(38 - var(--i));
+}
+@media (max-width: 800px) {
+  header div {
+    display: none;
+  }
+  main {
+    grid-template-columns: 1fr;
+    padding: 0 0 28px;
+  }
+  aside {
+    aspect-ratio: 1.2;
+  }
+  h1 {
+    font-size: 13vw;
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Форма — курс предметного дизайна</title>
+    <link rel="stylesheet" href="/landing/style.css" />
+    <script defer src="/sdk.js"></script>
+  </head>
+  <body>
+    <header>
+      <b><span>✳</span> форма</b>
+      <div>Школа предметного дизайна</div>
+      <small>Онлайн</small>
+    </header>
+    <main>
+      <section>
+        <div class="eyebrow">01 &nbsp; / &nbsp; Практический курс</div>
+        <h1>Предметный<br />дизайн</h1>
+        <p>
+          Пройдите путь от карандашного эскиза до объёмной модели. Создайте
+          первый объект для портфолио под руководством дизайнера.
+        </p>
+        <div class="tags">
+          8 недель &nbsp; · &nbsp; 16 занятий &nbsp; · &nbsp; С нуля
+        </div>
+        <form id="request">
+          <button id="consult" type="submit">Отправить</button>
+        </form>
+        <div role="status" id="thanks"></div>
+      </section>
+      <aside aria-hidden="true">
+        <div class="art"></div>
+        <footer><span>F — 01</span><span>Объём / Ритм</span></footer>
+      </aside>
+    </main>
+    <script>
+      const art = document.querySelector(".art");
+      for (let i = 0; i < 38; i++) {
+        const plate = document.createElement("i");
+        plate.style.setProperty("--i", i);
+        art.append(plate);
+      }
+      document.querySelector("form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        document.getElementById("thanks").textContent =
+          "Готово! Это пробная заявка, данные никуда не отправлены.";
+      });
+    </script>
+  </body>
+</html>

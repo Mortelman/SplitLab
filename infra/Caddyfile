@@ -1,0 +1,20 @@
+(splitlab) {
+    root * /srv
+    encode gzip
+    header {
+        Referrer-Policy no-referrer
+        X-Content-Type-Options nosniff
+        Cache-Control no-store
+    }
+    reverse_proxy /api/* api:8000
+    reverse_proxy /sdk/* api:8000
+    reverse_proxy /openapi.json api:8000
+    file_server
+}
+http://localhost:8765 {
+    import splitlab
+}
+https://localhost:8443 {
+    tls internal
+    import splitlab
+}
