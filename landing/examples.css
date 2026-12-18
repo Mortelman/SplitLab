@@ -1,0 +1,115 @@
+@import "@fontsource-variable/manrope";
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  width: min(88%, 1340px);
+  font:
+    16px "Manrope Variable",
+    sans-serif;
+  background: #f8ecd5;
+  color: #42251c;
+}
+header,
+main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  height: 100px;
+  border-bottom: 1px solid currentColor;
+}
+header b {
+  font-size: 31px;
+  letter-spacing: -2px;
+}
+header span {
+  font-size: 14px;
+}
+main {
+  min-height: calc(100vh - 130px);
+}
+section {
+  flex: 1;
+  z-index: 1;
+}
+h1 {
+  font:
+    normal clamp(48px, 7vw, 120px)/0.95 Georgia,
+    serif;
+  letter-spacing: -0.065em;
+  margin: 28px 0;
+}
+small {
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font:
+    600 13px "Manrope Variable",
+    sans-serif;
+}
+p {
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 435px;
+}
+button {
+  color: white;
+  background: #9e3b1a;
+  padding: 20px 36px;
+  font:
+    700 16px "Manrope Variable",
+    sans-serif;
+  border: none;
+  border-radius: 60px;
+  margin-top: 20px;
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(1.12);
+}
+output {
+  display: block;
+  height: 46px;
+  padding-top: 12px;
+  font-size: 14px;
+}
+img {
+  width: 53%;
+}
+.shop {
+  background: #e8eef9;
+  color: #0c1e49;
+}
+.shop h1 {
+  font:
+    750 clamp(48px, 6.8vw, 112px)/1 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.075em;
+}
+.shop button {
+  background: #1742d4;
+  border-radius: 12px;
+}
+@media (max-width: 780px) {
+  main {
+    flex-direction: column;
+    padding: 45px 0;
+  }
+  section {
+    width: 100%;
+  }
+  img {
+    width: 90%;
+  }
+  header {
+    height: 74px;
+  }
+  header b {
+    font-size: 24px;
+  }
+  header span {
+    font-size: 12px;
+  }
+}

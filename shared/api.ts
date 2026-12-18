@@ -1,19 +1,26 @@
 import type { Change } from "./dom";
 export type Experiment = {
+  project: string;
   id: string;
   selector: string;
   change: Change;
   started_at: string;
+  finalized: boolean;
   stopped_at: string | null;
 };
 export type Project = {
   id: string;
   owner: string;
+  name: string;
+  origin: string;
+  template: "school" | "coffee" | "shop" | "custom";
+  archived: boolean;
   connected_at: string | null;
   path: string;
   experiments: Experiment[];
 };
-export type Report = Experiment & {
+export type Report = Omit<Experiment, "finalized"> & {
+  page_url: string;
   target: number;
   baseline: number;
   delta: number;

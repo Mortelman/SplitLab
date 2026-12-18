@@ -1,7 +1,7 @@
-import { api, type Project } from "../shared/api";
 import {
   apply,
-  projectId,
+  integration,
+  servers,
   snapshot,
   supported,
   type Change,
@@ -16,7 +16,18 @@ async function open() {
   const host = document.createElement("div");
   host.id = "splitlab-panel";
   document.body.append(host);
-  const ui = host.attachShadow({ mode: "open" });
+  const local = servers.includes(location.origin);
+  const ui = host.attachShadow({ mode: local ? "open" : "closed" });
+  const site = Array.from(document.scripts)
+    .filter((s) => s.src && new URL(s.src).pathname === "/sdk.js")
+    .map(integration)
+    .find(Boolean);
+  const base = site?.server || servers[0];
+  async function action(draft?: unknown) {
+    const result = await chrome.runtime.sendMessage({ ...site, draft });
+    if (result.error) throw new Error(result.error);
+    return result;
+  }
   ui.innerHTML = `
  <style>
  :host{position:fixed;right:18px;top:18px;z-index:2147483647}
@@ -53,6 +64,7 @@ async function open() {
     error = get("#error"),
     form = ui.querySelector("form")!,
     link = ui.querySelector("a")!;
+  let suggested = "Получить консультацию";
   let restore = () => {},
     selector = "",
     target: HTMLElement | undefined,
@@ -110,30 +122,38 @@ async function open() {
   input("type").onchange = () => {
     const value = input("value");
     value.type = input("type").value;
-    value.value = value.type === "color" ? "#4055ed" : "Получить консультацию";
+    value.value = value.type === "color" ? "#4055ed" : suggested;
     show(true);
   };
   input("value").oninput = () => show(preview);
   function report(id: string) {
     restore();
     get("#body").hidden = true;
-    link.href = "/#" + id;
+    link.href = base + "/#" + id;
     link.textContent = "Открыть отчёт ↗";
     link.hidden = false;
     status.textContent =
       "Идёт набор участников. Проверьте лендинг в другом профиле браузера.";
   }
   try {
-    const project = (await api<Project[]>("projects")).find(
-      (p) => p.id === projectId(),
-    );
-    if (!project) throw new Error("Войдите под владельцем проекта.");
-    const active = project.experiments.find((e) => !e.stopped_at);
-    if (active) {
-      report(active.id);
+    link.href = base + "/";
+    if (!site)
+      throw new Error(
+        "Подключите эту страницу. Создайте проект и вставьте код SDK на сайт.",
+      );
+    const current = await action();
+    if (current.id) {
+      report(current.id);
+      if (current.other)
+        status.textContent =
+          "Сейчас идёт набор в другом проекте. Сначала остановите его.";
       return;
     }
-    status.textContent = "Новый эксперимент";
+    if (current.template === "coffee") suggested = "Хочу латте";
+    if (current.template === "shop") suggested = "Купить лампу";
+    if (current.template === "custom") suggested = "Узнать больше";
+    input("value").value = suggested;
+    status.textContent = current.name + " · Новый эксперимент";
     get("#body").hidden = false;
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -146,17 +166,14 @@ async function open() {
           document.querySelector(selector) !== target
         )
           throw new Error("Выберите кнопку заново.");
-        const draft = await api<{ id: string }>(
-          "projects/" + project.id + "/experiments",
-          {
-            selector,
-            change: change(),
-            baseline: +input("base").value / 100,
-            delta: +input("delta").value / 100,
-            days: +input("days").value,
-          },
-        );
-        await api("experiments/" + draft.id + "/start", {});
+        const draft = await action({
+          selector,
+          change: change(),
+          baseline: +input("base").value / 100,
+          delta: +input("delta").value / 100,
+          days: +input("days").value,
+        });
+
         report(draft.id);
       } catch (err) {
         error.textContent = (err as Error).message;

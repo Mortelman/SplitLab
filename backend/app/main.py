@@ -22,6 +22,7 @@ from .db import (
     project,
 )
 from .metrics import sample_size
+from .projects import router as projects_router
 from .reports import summarize, tick
 from .runtime import router
 
@@ -49,6 +50,7 @@ async def lifespan(app):
 
 app = FastAPI(title="SplitLab", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.include_router(router)
+app.include_router(projects_router)
 
 
 @app.middleware("http")
@@ -62,15 +64,33 @@ async def local_only(request: Request, call_next):
             ),
             None,
         )
-        if not origin or request.headers.get("origin", origin) != origin:
+        source = request.headers.get("origin", origin)
+        sdk = request.url.path.startswith("/sdk/")
+        if not origin or (
+            not sdk
+            and source != origin
+            and not source.startswith("chrome-extension://")
+        ):
             return JSONResponse({"detail": "Недопустимый источник"}, 403)
         if (
-            request.method == "POST"
+            request.method in {"POST", "PATCH"}
             and request.headers.get("content-type", "").split(";")[0]
             != "application/json"
         ):
             return JSONResponse({"detail": "Ожидается JSON"}, 415)
         request.state.origin = origin
+        request.state.source = source
+        if sdk:
+            response = (
+                Response(status_code=204)
+                if request.method == "OPTIONS"
+                else await call_next(request)
+            )
+            # SDK only. The handler checks Origin against the registered project.
+            response.headers["Access-Control-Allow-Origin"] = "*"
+            response.headers["Access-Control-Allow-Methods"] = "POST"
+            response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+            return response
     return await call_next(request)
 
 
@@ -133,23 +153,6 @@ def logout(request: Request, response: Response):
     return {"ok": True}
 
 
-@app.get("/api/projects")
-def projects(request: Request):
-    with connect() as db:
-        owner = author(db, request)
-        rows = db.execute(
-            "SELECT * FROM projects WHERE owner=%s AND origin=%s",
-            (owner, request.state.origin),
-        ).fetchall()
-        for row in rows:
-            row["experiments"] = db.execute(
-                """SELECT id,change,started_at,stopped_at,selector FROM experiments
-                WHERE project=%s AND started_at IS NOT NULL ORDER BY started_at DESC""",
-                (row["id"],),
-            ).fetchall()
-        return rows
-
-
 class Change(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str | None = Field(default=None, min_length=1, max_length=100)
@@ -177,7 +180,8 @@ class Draft(BaseModel):
 def create(pid: str, body: Draft, request: Request):
     with connect() as db:
         owner = author(db, request)
-        if project(db, pid, request.state.origin)["owner"] != owner:
+        page = project(db, pid, request.state.origin)
+        if page["owner"] != owner:
             raise HTTPException(403, "Нет доступа")
         if (
             not body.selector.strip()
@@ -188,8 +192,8 @@ def create(pid: str, body: Draft, request: Request):
         target = sample_size(body.baseline, body.delta)
         eid = uuid4()
         db.execute(
-            """INSERT INTO experiments(id,project,owner,selector,change,baseline,delta,days,target)
-             VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            """INSERT INTO experiments(id,project,owner,selector,change,baseline,delta,days,target,page_url)
+             VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
             (
                 eid,
                 pid,
@@ -200,6 +204,7 @@ def create(pid: str, body: Draft, request: Request):
                 body.delta,
                 body.days,
                 target,
+                page["origin"] + page["path"],
             ),
         )
     return {"id": eid, "target": target}
@@ -213,7 +218,10 @@ def start(eid: UUID, request: Request):
         exp = experiment(db, eid, owner, lock=True)
         if exp["started_at"]:
             raise HTTPException(409, "Эксперимент уже запускался")
-        if not project(db, exp["project"], request.state.origin)["connected_at"]:
+        page = project(db, exp["project"], request.state.origin)
+        if exp["page_url"] != page["origin"] + page["path"]:
+            raise HTTPException(409, "Адрес изменился. Настройте тест заново.")
+        if not page["connected_at"]:
             raise HTTPException(409, "Нет сигнала SDK с лендинга")
         active = db.execute(
             "SELECT id FROM experiments WHERE owner=%s AND started_at IS NOT NULL AND stopped_at IS NULL",

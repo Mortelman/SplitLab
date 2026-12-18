@@ -10,6 +10,7 @@ from uuid import uuid4
 from app.db import ORIGINS, connect, digest, initialize
 from app.main import Draft, create, report, start, stop
 from app.metrics import compare, imbalance, sample_size
+from app.projects import ProjectEdit, ProjectInput, add_project, edit_project, projects
 from app.reports import tick
 from app.runtime import Diagnosis, Event, Visit, config, diagnose, event
 from fastapi import HTTPException
@@ -193,3 +194,104 @@ class Experiments(unittest.TestCase):
             db.execute("UPDATE experiments SET stopped_at=now()-interval '36 minutes'")
         tick()
         self.assertEqual(report(self.eid, self.owner)["status"], "completed")
+
+    def test_project_ownership_and_duplicate_addresses(self):
+        body = ProjectInput(
+            name="Мой проект", url="https://EXAMPLE.org/catalog?q=1#item"
+        )
+        p = add_project(body, self.owner)
+        self.assertEqual((p["origin"], p["path"]), ("https://example.org", "/catalog"))
+        self.assertEqual(len(projects(self.owner)), 2)
+        with self.assertRaises(HTTPException) as exc:
+            add_project(
+                ProjectInput(name="Дубликат", url="https://example.org/catalog"),
+                self.owner,
+            )
+        self.assertEqual(exc.exception.status_code, 409)
+        for url in [
+            "http://example.org/",
+            "javascript:alert(1)",
+            "https://u:pass@example.org",
+            "http://localhost:8765/control/",
+        ]:
+            with self.assertRaises(HTTPException):
+                add_project(ProjectInput(name="Недопустимый", url=url), self.owner)
+        with self.assertRaises(HTTPException) as exc:
+            edit_project("second-0", ProjectEdit(archived=True), self.owner)
+        self.assertEqual(exc.exception.status_code, 403)
+        with self.assertRaises(HTTPException):
+            add_project(body, self.guest)
+
+    def test_sdk_bound_to_page_and_draft(self):
+        p = add_project(
+            ProjectInput(name="Сайт", url="https://example.com/a"), self.owner
+        )
+        pid = p["id"]
+        draft = create(pid, Draft(**DRAFT), self.owner)
+        signal = Diagnosis(project=pid, path="/a", issue="connected")
+        with self.assertRaises(HTTPException):
+            diagnose(signal, self.guest)
+        self.guest.state.source = p["origin"]
+        with self.assertRaises(HTTPException):
+            diagnose(signal.model_copy(update={"path": "/b"}), self.guest)
+        diagnose(signal, self.guest)
+        changed = edit_project(
+            pid, ProjectEdit(url="https://example.com/b"), self.owner
+        )
+        self.assertIsNone(changed["connected_at"])
+        diagnose(signal.model_copy(update={"path": "/b"}), self.guest)
+        with self.assertRaises(HTTPException):
+            start(draft["id"], self.owner)
+        eid = create(pid, Draft(**DRAFT), self.owner)["id"]
+        start(eid, self.owner)
+        assignment = config(
+            Visit(project=pid, path="/b", visitor_id=uuid4()), self.guest
+        )
+        self.assertEqual(assignment["experiment_id"], eid)
+        self.guest.state.source = "https://another.example"
+        with self.assertRaises(HTTPException):
+            config(Visit(project=pid, path="/b", visitor_id=uuid4()), self.guest)
+        for patch in [
+            ProjectEdit(archived=True),
+            ProjectEdit(url="https://example.org"),
+        ]:
+            with self.assertRaises(HTTPException):
+                edit_project(pid, patch, self.owner)
+        stop(eid, self.owner)
+        with self.assertRaises(HTTPException):
+            edit_project(pid, ProjectEdit(archived=True), self.owner)
+        with connect() as db:
+            db.execute(
+                "UPDATE experiments SET stopped_at=now()-interval '36 minutes' WHERE id=%s",
+                (eid,),
+            )
+        tick()
+        edit_project(pid, ProjectEdit(url="https://example.com/c"), self.owner)
+        edit_project(pid, ProjectEdit(archived=True), self.owner)
+        self.assertEqual(report(eid, self.owner)["page_url"], "https://example.com/b")
+
+    def test_templates_and_active_project(self):
+        self.launch()
+        for kind in ("coffee", "shop"):
+            p = add_project(ProjectInput(name="Пример", template=kind), self.owner)
+            self.assertEqual(p["path"], f"/examples/{kind}/{p['id']}/")
+            diagnose(
+                Diagnosis(project=p["id"], path=p["path"], issue="connected"),
+                self.guest,
+            )
+            eid = create(p["id"], Draft(**DRAFT), self.owner)["id"]
+            with self.assertRaises(HTTPException) as exc:
+                start(eid, self.owner)
+            self.assertEqual(exc.exception.status_code, 409)
+            edit_project(p["id"], ProjectEdit(archived=True), self.owner)
+            with self.assertRaises(HTTPException):
+                config(
+                    Visit(project=p["id"], path=p["path"], visitor_id=uuid4()),
+                    self.guest,
+                )
+            self.assertFalse(
+                edit_project(p["id"], ProjectEdit(archived=False), self.owner)[
+                    "archived"
+                ]
+            )
+        self.assertEqual(config(self.visit, self.guest)["experiment_id"], self.eid)

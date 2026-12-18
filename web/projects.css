@@ -1,0 +1,372 @@
+.home,
+.card a,
+.back {
+  color: inherit;
+  text-decoration: none;
+}
+.page-title {
+  margin: 14px 0 24px;
+}
+.tabs {
+  display: flex;
+  gap: 26px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 26px;
+}
+.tabs button,
+.textBtn {
+  background: transparent;
+  color: var(--muted);
+  padding: 10px 0 14px;
+  border: 0;
+  border-radius: 0;
+  font-size: 14px;
+}
+.tabs button[aria-pressed="true"] {
+  color: var(--blue);
+  box-shadow: 0 2px var(--blue);
+}
+.tabs span {
+  font-size: 12px;
+  background: #e8ecf6;
+  border-radius: 12px;
+  padding: 2px 8px;
+  margin-left: 4px;
+}
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.card {
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 4px 12px #24377b05;
+}
+.coverLink,
+.cover {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.coverLink .cover {
+  height: 170px;
+}
+.cover {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.coverLabel {
+  position: absolute;
+  left: 18px;
+  top: 17px;
+  border-radius: 9px;
+  background: #ffffffd9;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #17233e;
+}
+.coverLink:hover .cover {
+  filter: brightness(0.96);
+}
+.cover img {
+  position: absolute;
+  max-height: 115%;
+  max-width: 92%;
+}
+.coffee {
+  background: radial-gradient(circle at 50% 20%, #fff5dc, #edd0a3);
+}
+.shop {
+  background: linear-gradient(130deg, #d9e2f6, #a1bade);
+}
+.school {
+  background: linear-gradient(130deg, #ffbea2, #ff8158);
+}
+.custom {
+  background: linear-gradient(130deg, #dcdfff, #9aa6ff);
+}
+.sculpture {
+  position: absolute;
+  width: 145px;
+  height: 135px;
+  transform: rotate(-30deg);
+  filter: drop-shadow(-12px 14px 12px #822b0144);
+}
+.sculpture i {
+  position: absolute;
+  background: linear-gradient(125deg, #d73407, #ff5011 30%, #ffb884 90%);
+  border-radius: 45% 55% 40% 60%;
+  width: 100%;
+  height: 52%;
+  box-shadow:
+    inset 2px 3px 4px #ffcd9e,
+    0 6px 5px #952c08;
+}
+.globe {
+  width: 128px;
+  height: 128px;
+  position: relative;
+  transform: rotate(25deg);
+  background: linear-gradient(145deg, #8f9cf5, #3344cd);
+  border-radius: 50%;
+  box-shadow: 10px 14px 25px #20208255;
+}
+.globe:before,
+.globe:after,
+.globe i {
+  content: "";
+  position: absolute;
+  inset: 0 23%;
+  border: 2px solid #fff9;
+  border-radius: 50%;
+}
+.globe:after {
+  inset: 22% 0;
+}
+.globe i:first-child {
+  inset: 0 49%;
+}
+.globe i:last-child {
+  inset: 49% 0;
+}
+.info {
+  padding: 23px 26px;
+}
+.card .projectName {
+  font-size: 23px;
+  color: #17233e;
+  font-weight: 770;
+  letter-spacing: -0.7px;
+  overflow-wrap: anywhere;
+}
+.card .projectName:hover,
+.textBtn:hover,
+.cardBase a,
+.back,
+.notice a {
+  color: var(--blue);
+}
+.siteAddress {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cardBase {
+  padding-top: 18px;
+  margin-top: 21px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.cardBase a,
+.back {
+  font-weight: 750;
+}
+.samples {
+  background: #edf0ff;
+  border: 1px dashed #bbc6f4;
+  padding: 30px;
+}
+.samples h2,
+.startGuide h2 {
+  margin-top: 12px;
+  font-size: 25px;
+}
+.samples p {
+  margin: 10px 0 25px;
+}
+.samples button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 15px;
+  text-align: left;
+  background: white;
+  color: #1b2646;
+  padding: 10px 15px 10px 10px;
+  border-radius: 13px;
+  margin-top: 12px;
+}
+.samples .cover {
+  width: 54px;
+  height: 48px;
+  border-radius: 9px;
+}
+.samples button span:last-child {
+  margin-left: auto;
+  font-size: 22px;
+  color: var(--blue);
+}
+.back {
+  display: inline-block;
+  margin: 2px 0 24px;
+}
+.toolbar > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.toolbar .pill,
+.card .pill {
+  white-space: nowrap;
+}
+.notice {
+  background: #fff4d8;
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: #77530d;
+}
+.startGuide {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  overflow: hidden;
+  padding: 0;
+  margin-top: 24px;
+}
+.startGuide > div:first-child {
+  padding: 34px;
+}
+.startGuide ol {
+  padding-left: 20px;
+  line-height: 2;
+  color: #253551;
+}
+kbd {
+  background: #edf0fa;
+  font-size: 13px;
+  padding: 4px;
+  border-radius: 4px;
+}
+.startGuide p {
+  margin-bottom: 0;
+  font-size: 14px;
+}
+.install {
+  margin: 24px 0;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 22px;
+  border-radius: 16px;
+}
+.install summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.install code {
+  display: block;
+  border-radius: 10px;
+  background: #eef2fb;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  color: #17233e;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.history {
+  margin-top: 22px;
+  font-size: 14px;
+}
+.history select {
+  margin-left: 8px;
+  padding: 9px;
+  font-size: 13px;
+  max-width: 100%;
+}
+.snapshot {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+dialog {
+  border: none;
+  border-radius: 24px;
+  width: min(92vw, 510px);
+  padding: 30px;
+  color: inherit;
+  box-shadow: 0 18px 90px #15215444;
+}
+dialog::backdrop {
+  background: #111c3c70;
+  backdrop-filter: blur(4px);
+}
+dialog h2 {
+  font-size: 26px;
+}
+dialog label {
+  font-size: 14px;
+  font-weight: 680;
+  display: block;
+  margin-top: 20px;
+}
+dialog p {
+  font-size: 14px;
+}
+dialog input {
+  padding: 13px;
+}
+dialog .textBtn {
+  padding: 9px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.choices {
+  display: flex;
+  background: #f1f3fa;
+  padding: 4px;
+  border-radius: 12px;
+  margin: 20px 0 24px;
+}
+.choices button {
+  flex: 1;
+  padding: 10px 2px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+.choices button[aria-pressed="true"] {
+  background: white;
+  color: var(--blue);
+  box-shadow: 0 2px 6px #17203312;
+}
+.actions {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .catalog,
+  .startGuide {
+    grid-template-columns: 1fr;
+  }
+  .startGuide .cover {
+    height: 160px;
+  }
+  .toolbar > div:first-child {
+    max-width: 100%;
+  }
+  .page-title button {
+    font-size: 13px;
+    padding: 12px;
+  }
+  .page-title h1 {
+    font-size: 26px;
+  }
+  .page-title {
+    flex-wrap: wrap;
+  }
+  .samples,
+  .info,
+  .startGuide > div:first-child,
+  dialog {
+    padding: 20px;
+  }
+  .history select {
+    margin: 6px 0;
+  }
+}

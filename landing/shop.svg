@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 430">
+<defs>
+<linearGradient id="metal"><stop stop-color="#122d7c"/><stop offset=".2" stop-color="#2356da"/><stop offset=".45" stop-color="#477dff"/><stop offset=".67" stop-color="#264ed1"/><stop offset=".95" stop-color="#102882"/><stop offset="1" stop-color="#355ae0"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#fffdd5" stop-opacity=".85"/><stop offset="1" stop-color="#fffdd5" stop-opacity="0"/></radialGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<ellipse cx="288" cy="382" rx="162" ry="15" fill="#16316e" opacity=".3" filter="url(#blur)"/>
+<ellipse cx="269" cy="283" rx="200" ry="130" fill="url(#light)"/>
+<path d="M160 354Q270 310 380 354V370C328 396 213 396 160 370Z" fill="url(#metal)"/>
+<ellipse cx="270" cy="352" rx="110" ry="21" fill="#244edd"/>
+<path d="M244 175H296L308 348Q270 368 232 348Z" fill="url(#metal)"/>
+<circle cx="270" cy="185" r="52" fill="#fffbd0"/>
+<path d="M86 207A184 172 0 0 1 454 207Z" fill="url(#metal)"/>
+<path d="M86 207Q270 222 454 207" fill="#fff8b6" stroke="#fef2a2" stroke-width="5"/>
+<path d="M122 146Q150 68 247 55Q174 89 167 144Z" fill="#fff" opacity=".19" filter="url(#blur)"/>
+</svg>

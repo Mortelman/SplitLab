@@ -3,6 +3,10 @@ import { mkdir, copyFile } from "node:fs/promises";
 for (const folder of ["extension", "public/landing", "public/control"])
   await mkdir("dist/" + folder, { recursive: true });
 for (const [input, output] of Object.entries({
+  "landing/coffee.html": "public/coffee.html",
+  "landing/shop.html": "public/shop.html",
+  "landing/coffee.svg": "public/coffee.svg",
+  "landing/shop.svg": "public/shop.svg",
   "web/index.html": "public/index.html",
   "landing/index.html": "public/landing/index.html",
   "extension/manifest.json": "extension/manifest.json",
@@ -11,6 +15,7 @@ for (const [input, output] of Object.entries({
 await copyFile("landing/index.html", "dist/public/control/index.html");
 await build({
   entryPoints: {
+    "public/examples": "landing/examples.css",
     "public/app": "web/main.tsx",
     "public/sdk": "sdk/index.ts",
     "extension/worker": "extension/worker.ts",

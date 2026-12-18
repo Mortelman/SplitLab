@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 430">
+<defs>
+ <linearGradient id="cup" x2=".95" y2=".3"><stop stop-color="#f8a986"/><stop offset=".35" stop-color="#f67947"/><stop offset="1" stop-color="#ba3c13"/></linearGradient>
+ <radialGradient id="latte"><stop stop-color="#efae68"/><stop offset=".88" stop-color="#ca773c"/><stop offset="1" stop-color="#914822"/></radialGradient>
+ <filter id="shadow" x="-.3" y="-.4" width="1.7" height="1.9"><feDropShadow dx="12" dy="20" stdDeviation="13" flood-color="#50250b" flood-opacity=".35"/></filter>
+ <g id="bean"><ellipse rx="20" ry="13" fill="#61341e"/><path d="M-19 0Q-7-6 1 0T19 0" stroke="#35170e" stroke-width="3" fill="none"/></g>
+</defs>
+<g transform="translate(255 199) rotate(-23)">
+<circle r="178" fill="#f3eddb" filter="url(#shadow)"/><circle r="165" stroke="#dbceaf" stroke-width="3" fill="none"/>
+<g filter="url(#shadow)"><path d="M109-27H173A27 27 0 0 1 173 27H109" fill="none" stroke="#d55021" stroke-width="25"/>
+<circle r="132" fill="url(#cup)"/><circle r="120" fill="#fff5da"/><circle r="110" fill="url(#latte)"/></g>
+<g fill="#fff4d8">
+<path d="M0 64C-110 8-89-45-76-52Q-67 4 0 34Q67 4 76-52C89-45 110 8 0 64"/>
+<path d="M0 22C-77-7-57-57-50-54Q-45-25 0-5Q45-25 50-54C57-57 77-7 0 22"/>
+<path d="M0-12C-62-58-18-82 0-60C18-82 62-58 0-12"/>
+<path d="M-4-46Q-12 57 4 84L10 81Q1 58 2-46" fill="#bb6b31"/>
+</g></g>
+<use href="#bean" transform="translate(86 60) rotate(45)"/><use href="#bean" transform="translate(452 337) rotate(-42)"/><use href="#bean" transform="translate(410 365) rotate(27)"/>
+</svg>

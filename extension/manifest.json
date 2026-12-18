@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "SplitLab",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Настройка A/B-теста кнопки на локальном стенде SplitLab.",
   "action": { "default_title": "Настроить тест SplitLab" },
   "commands": {
     "_execute_action": { "suggested_key": { "default": "Alt+Shift+S" } }
   },
+  "host_permissions": ["http://localhost/*", "https://localhost/*"],
   "permissions": ["activeTab", "scripting"],
   "background": { "service_worker": "worker.js" }
 }

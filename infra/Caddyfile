@@ -9,6 +9,8 @@
     reverse_proxy /api/* api:8000
     reverse_proxy /sdk/* api:8000
     reverse_proxy /openapi.json api:8000
+    rewrite /examples/coffee/* /coffee.html
+    rewrite /examples/shop/* /shop.html
     file_server
 }
 http://localhost:8765 {

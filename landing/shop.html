@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Люмен® — Предметы для дома</title>
+    <link rel="stylesheet" href="/examples.css" />
+    <script defer src="/sdk.js"></script>
+  </head>
+  <body class="shop">
+    <header><b>Люмен®</b><span>Предметы для дома</span></header>
+    <main>
+      <section>
+        <small>Светильник / № 04</small>
+        <h1>Лампа<br />«Орбита»</h1>
+        <p>
+          Мягкий свет для долгих вечеров. Стальной корпус, три уровня яркости и
+          глубокий синий цвет.
+        </p>
+        <button type="button" id="consult">В корзину · 6 900 ₽</button
+        ><output></output>
+      </section>
+      <img src="/shop.svg" alt="" />
+    </main>
+    <script>
+      document.getElementById("consult").addEventListener("click", () => {
+        document.querySelector("output").textContent =
+          "Готово! Пробный заказ без оплаты.";
+      });
+    </script>
+  </body>
+</html>

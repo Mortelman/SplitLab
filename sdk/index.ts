@@ -1,6 +1,7 @@
-import { apply, projectId, supported, type Change } from "../shared/dom";
-const page = { project: projectId(), path: location.pathname };
-const prefix = "splitlab:event:";
+import { apply, integration, supported, type Change } from "../shared/dom";
+const site = integration(document.currentScript as HTMLScriptElement | null);
+const page = { project: site?.project, path: location.pathname };
+const prefix = "splitlab:event:" + site?.project + ":";
 type Entry = {
   event_id: string;
   experiment_id: string;
@@ -16,7 +17,8 @@ type Config = Pick<Entry, "experiment_id" | "variant"> & {
 };
 
 function send(path: string, body: unknown) {
-  return fetch("/sdk/" + path, {
+  return fetch(site!.server + "/sdk/" + path, {
+    credentials: "same-origin",
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -94,4 +96,4 @@ async function run() {
     { once: true, passive: true, capture: true },
   );
 }
-void run().catch(() => {});
+if (site) void run().catch(() => {});

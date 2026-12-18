@@ -37,8 +37,15 @@ class Event(BaseModel):
     occurred_at: AwareDatetime
 
 
+def site(db, pid, request):
+    p = project(db, pid, request.state.origin)
+    if p["origin"] != getattr(request.state, "source", request.state.origin):
+        raise HTTPException(403, "Другой сайт")
+    return p
+
+
 def check_page(db, body, request):
-    if project(db, body.project, request.state.origin)["path"] != body.path:
+    if site(db, body.project, request)["path"] != body.path:
         raise HTTPException(403, "Другая страница")
 
 
@@ -48,7 +55,12 @@ def diagnose(body: Diagnosis, request: Request):
         check_page(db, body, request)
         if body.issue == "connected":
             db.execute(
-                "UPDATE projects SET connected_at=now() WHERE id=%s", (body.project,)
+                "UPDATE projects SET connected_at=now() WHERE id=%s AND origin=%s AND path=%s AND NOT archived",
+                (
+                    body.project,
+                    getattr(request.state, "source", request.state.origin),
+                    body.path,
+                ),
             )
         elif body.experiment_id:
             exp = experiment(db, body.experiment_id)
@@ -103,7 +115,7 @@ def config(body: Visit, request: Request):
 def event(body: Event, request: Request):
     with connect() as db:
         exp = experiment(db, body.experiment_id)
-        project(db, exp["project"], request.state.origin)
+        site(db, exp["project"], request)
         pair = (body.experiment_id, body.visitor_id)
         row = db.execute(
             """SELECT *,clock_timestamp() AS ts FROM assignments

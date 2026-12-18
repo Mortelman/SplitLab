@@ -22,10 +22,25 @@ export function snapshot(el: HTMLElement) {
     else el.setAttribute("style", style);
   };
 }
-export function projectId() {
-  return (
-    (location.pathname === "/landing/" ? "demo" : "second") +
-    "-" +
-    (location.protocol === "https:" ? 1 : 0)
+export const servers = ["http://localhost:8765", "https://localhost:8443"];
+export function integration(script: HTMLScriptElement | null) {
+  if (!script?.src) return null;
+  const server = new URL(script.src).origin;
+  if (!servers.includes(server)) return null;
+  const explicit = script.dataset.project;
+  if (explicit) return { server, project: explicit };
+  if (location.origin !== server) return null;
+  const match = location.pathname.match(
+    /^\/examples\/(shop|coffee)\/([a-f0-9]{32})\/$/,
   );
+  if (match) return { server, project: match[2] };
+  const seed =
+    location.pathname === "/landing/"
+      ? "demo"
+      : location.pathname === "/control/"
+        ? "second"
+        : null;
+  return seed
+    ? { server, project: seed + "-" + servers.indexOf(server) }
+    : null;
 }

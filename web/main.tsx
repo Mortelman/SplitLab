@@ -1,7 +1,9 @@
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import { api, ApiError, type Project, type Report } from "../shared/api";
+import { ProjectHeader, ProjectForm, ProjectList } from "./projects";
 import "./style.css";
+import "./projects.css";
 
 const num = (n: number) =>
   n.toLocaleString("ru-RU", { maximumFractionDigits: 2 });
@@ -92,7 +94,7 @@ function Login() {
               "session",
               Object.fromEntries(new FormData(e.currentTarget)),
             );
-            location.replace("/");
+
             location.reload();
           } catch (err) {
             setError((err as Error).message);
@@ -153,6 +155,7 @@ function Results({
             <span className={"pill " + r.status}>{labels[r.status]}</span>
             <span>Старт {date(r.started_at)}</span>
             <span>От {r.days} дн.</span>
+            <span className="snapshot">{r.page_url}</span>
           </div>
         </div>
         {r.status === "running" && (
@@ -261,24 +264,44 @@ function Results({
 }
 
 function Dashboard() {
-  const [project, setProject] = useState<Project | null>(null),
-    [report, setReport] = useState<Report | null>(null);
+  const [list, setList] = useState<Project[]>([]);
+  const [loadedRoute, setLoadedRoute] = useState<string | null>(null);
+  const [route, setRoute] = useState(location.hash.slice(1));
+  const [form, setForm] = useState<{
+    type: Project["template"];
+    project?: Project;
+  } | null>(null);
+  const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState(""),
     [guest, setGuest] = useState(false),
     [version, update] = useState(0);
   useEffect(() => {
-    let current = true;
-    let timer: number;
+    const change = () => {
+      window.scrollTo(0, 0);
+      setRoute(location.hash.slice(1));
+      setReport(null);
+      setForm(null);
+      setError("");
+    };
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  useEffect(() => {
+    let current = true,
+      timer: number;
     async function load() {
       try {
-        const [p] = await api<Project[]>("projects");
-        const id = location.hash.slice(1) || p.experiments[0]?.id;
-        const r = id
-          ? await api<Report>("experiments/" + id + "/report")
-          : null;
+        const items = await api<Project[]>("projects");
+        const p = findProject(items, route);
+        const eid = route.startsWith("project/")
+          ? p?.experiments[0]?.id
+          : route;
+        const data =
+          p && eid ? await api<Report>("experiments/" + eid + "/report") : null;
         if (current) {
-          setProject(p);
-          setReport(r);
+          setLoadedRoute(route);
+          setList(items);
+          setReport(data);
           setError("");
         }
       } catch (err) {
@@ -292,36 +315,30 @@ function Dashboard() {
       if (current) timer = window.setTimeout(load, 4000);
     }
     void load();
-    const change = () => {
-      setReport(null);
-      update((v) => v + 1);
-    };
-    window.addEventListener("hashchange", change);
     return () => {
       current = false;
       clearTimeout(timer);
-      window.removeEventListener("hashchange", change);
     };
-  }, [version]);
+  }, [route, version]);
   if (guest) return <Login />;
-  if (!project)
-    return (
-      <div className="loading">
-        {error || "Открываем проект…"} {error && <a href="/">К проекту</a>}
-      </div>
-    );
+  if (!list.length)
+    return <div className="loading">{error || "Открываем проекты…"}</div>;
+  const project = findProject(list, route);
+  const refresh = () => update((v) => v + 1);
   return (
     <>
       <header>
         <nav>
-          <Brand />
+          <a className="home" href="#projects">
+            <Brand />
+          </a>
           <div className="row">
-            <span>{project.owner}</span>
+            <span>{list[0].owner}</span>
             <button
               className="outline"
               onClick={async () => {
                 await api("session", undefined, "DELETE");
-                location.href = "/";
+                history.replaceState(null, "", "/");
                 location.reload();
               }}
             >
@@ -331,71 +348,53 @@ function Dashboard() {
         </nav>
       </header>
       <main className="workspace">
-        <div className="toolbar">
-          <div className="row">
-            <strong>Форма</strong>
-            <span className="secondary">
-              {project.connected_at ? "SDK подключён" : "Ожидаем SDK"}
-            </span>
-          </div>
-          <div className="row">
-            {report && (
-              <select
-                aria-label="Эксперимент"
-                value={report.id}
-                onChange={(e) => (location.hash = e.target.value)}
-              >
-                {project.experiments.map((e, i) => (
-                  <option key={e.id} value={e.id}>
-                    № {project.experiments.length - i} · {date(e.started_at)}
-                  </option>
-                ))}
-              </select>
-            )}
-            <a
-              className="button"
-              href={project.path}
-              target="_blank"
-              rel="noopener"
-            >
-              Открыть лендинг ↗
-            </a>
-          </div>
-        </div>
         {error && <p role="alert">{error}</p>}
-        {report ? (
-          <Results report={report} refresh={() => update((v) => v + 1)} />
+        {loadedRoute !== route && !error ? (
+          <p>Открываем проект…</p>
+        ) : project ? (
+          <>
+            <ProjectHeader
+              key={project.id}
+              p={project}
+              list={list}
+              reportId={report?.id}
+              edit={() => setForm({ type: project.template, project })}
+            />
+            {report && <Results report={report} refresh={refresh} />}
+          </>
         ) : (
-          <article className="empty">
-            <div>
-              <span className="kicker">ПЕРВЫЙ ЭКСПЕРИМЕНТ</span>
-              <h1>
-                Проверьте новую
-                <br />
-                версию кнопки
-              </h1>
-              <p>
-                Откройте лендинг и нажмите на значок расширения SplitLab в
-                Chrome. Выберите кнопку, настройте вариант B и запустите тест.
+          <>
+            {route && route !== "projects" && (
+              <p role="alert">
+                Проект или отчёт недоступен для этого аккаунта.
               </p>
-              <p>
-                Первые клики появятся здесь. Для проверки откройте лендинг в
-                другом профиле без входа.
-              </p>
-            </div>
-            <div className="graphic">
-              <Plot />
-            </div>
-          </article>
+            )}
+            <ProjectList
+              projects={list}
+              onCreate={(type) => setForm({ type })}
+            />
+          </>
         )}
-        {!report && (
-          <p className="foot">
-            Установка расширения · chrome://extensions → Режим разработчика →
-            Загрузить распакованное расширение → dist/extension
-          </p>
+        {form && (
+          <ProjectForm
+            project={form.project}
+            initial={form.type}
+            close={() => setForm(null)}
+            done={(id) => {
+              setForm(null);
+              if (!form.project) location.hash = "project/" + id;
+              refresh();
+            }}
+          />
         )}
       </main>
     </>
+  );
+}
+function findProject(list: Project[], route: string) {
+  return list.find(
+    (p) =>
+      "project/" + p.id === route || p.experiments.some((e) => e.id === route),
   );
 }
 createRoot(document.getElementById("root")!).render(<Dashboard />);
